@@ -2,10 +2,13 @@
   <img src="assets/app-icon/procraft-1024.png" alt="ProCraft's app icon: a paintbrush in a warm-to-cool blend, in a black outline, on a black tile" width="128">
 </p>
 
-<h1 align="center">ProCraft 非官方繁體中文版</h1>
+<h1 align="center">ProCraft</h1>
 
 <p align="center">
-  <b>在確認能合併分支或加入維護官方語言前，此項目會繼續維護，公開待定</b><br>
+  <b>English</b> · <a href="README.zh-Hant.md">繁體中文</a>
+</p>
+
+<p align="center">
   <b>An open-source painting app for Android tablets, Windows and Linux, with its own Rust engine and GPU renderer: a Kotlin/Jetpack Compose UI on Android, the same interface in egui on the desktop.</b><br>
   Pressure-sensitive brushes, layers with blend modes, adjustments, selection and transform, animation and 3D painting, written from scratch.
 </p>
