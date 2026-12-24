@@ -42,6 +42,16 @@ fun versionCodeOf(
     listedCode: String? = providers.gradleProperty(codeName).orNull,
 ): Int = run {
     val released = appVersion.replace(Regex("""-nightly\.\d{8}\.[1-9]\d*$"""), "")
+    val abi = when (rustAbis.singleOrNull()) {
+        "armeabi-v7a" -> 1
+        "arm64-v8a" -> 2
+        "x86_64" -> 3
+        else -> 0
+    }
+    val dated = Regex("""^(\d+)\.(\d+)\.(\d+)\.(\d{6})$""").matchEntire(released)
+    if (dated != null) {
+        return@run dated.groupValues[4].toInt() * 100 + abi
+    }
     val m = requireNotNull(Regex("""(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z-]+?(\.(\d+))?)?""").matchEntire(released)) {
         "$versionName $appVersion is not a version like 1.2.3, 1.2.3-beta or 1.2.3-beta.4"
     }
@@ -55,12 +65,6 @@ fun versionCodeOf(
         require(listed.trim().toIntOrNull() == base) {
             "$codeName=$listed, but version $appVersion's is $base (set both before tagging)"
         }
-    }
-    val abi = when (rustAbis.singleOrNull()) {
-        "armeabi-v7a" -> 1
-        "arm64-v8a" -> 2
-        "x86_64" -> 3
-        else -> 0
     }
     base * 10 + abi
 }
@@ -196,6 +200,7 @@ android {
         create("full") {
             dimension = "edition"
             isDefault = true
+            applicationIdSuffix = ".zhhant"
         }
         create("pocket") {
             dimension = "edition"
@@ -326,7 +331,7 @@ androidComponents {
         // (the task's own appVersion hides the script's inside the block) ProCraft's version in both
         // editions: plugins say the oldest ProCraft they run on, and Pocket's own number, behind it,
         // had the library refuse the bundled ones
-        val libraryVersion = appVersion
+        val libraryVersion = Regex("""^(\d+\.\d+\.\d+)\.(\d{6})$""").replace(appVersion, "$1-zhhant.$2")
         val cargoBuild = tasks.register<CargoNdkBuild>("cargoBuild$name") {
             group = "rust"
             description = "Builds libprocraft_core.so for $rustAbis"
